@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WorkSmart AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f5bea">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<style>
+:root{--bg:#eef2f7;--sf:#fff;--ink:#14213d;--mute:#5b6784;--line:#d9e0ec;--acc:#2f5bea;--on:#fff;--hi:#c2255c;--md:#9a6700;--lo:#237a57;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1424;--sf:#161f35;--ink:#e8edf7;--mute:#9aa6c4;--line:#27324f;--acc:#7a9bff;--on:#0d1424;--hi:#ff7aa8;--md:#f0b43c;--lo:#5fd1a0}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 150px}
+button{font:inherit;color:inherit;cursor:pointer}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 4px}
+h1{font-size:22px;margin:0;letter-spacing:-.02em}
+.tools button{background:none;border:0;color:var(--acc);font-weight:600;padding:8px}
+#queued{padding:0 16px;color:var(--md);font-size:14px;min-height:0}
+.chips{display:flex;gap:8px;padding:8px 16px;overflow-x:auto}
+.chip{border:1px solid var(--line);background:var(--sf);border-radius:20px;padding:6px 14px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+main{padding:4px 16px;max-width:640px;margin:auto}
+.list{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+.task{display:flex;gap:12px;align-items:flex-start;background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:12px}
+.task input{width:22px;height:22px;margin-top:2px;accent-color:var(--acc)}
+.task>div{flex:1;min-width:0}
+.task.done .title{text-decoration:line-through;color:var(--mute)}
+.title{outline:0;font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:13px;color:var(--mute)}
+.meta button,.meta span{border:1px solid var(--line);background:none;border-radius:6px;padding:2px 8px}
+.High{color:var(--hi);border-color:var(--hi)!important}.Medium{color:var(--md);border-color:var(--md)!important}.Low{color:var(--lo);border-color:var(--lo)!important}
+.x{background:none;border:0;color:var(--mute);font-size:22px;line-height:1;padding:0 4px}
+.deck{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px 16px;padding:0 16px}
+.card{position:relative;flex:0 0 85%;scroll-snap-align:center;min-height:150px;background:var(--acc);color:var(--on);border-radius:16px;padding:20px;font:20px/1.35 ui-serif,Georgia,serif;display:flex;align-items:center;cursor:pointer}
+.card .a{display:none}.card.flip .a{display:block}.card.flip .q{display:none}
+.card .x{position:absolute;top:6px;right:8px;color:inherit;opacity:.7}
+.note{background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:8px;font:16px/1.5 ui-serif,Georgia,serif;position:relative}
+.note small{display:block;font:13px system-ui;color:var(--mute);margin-top:6px}
+.note details{margin-top:8px;font:14px system-ui;color:var(--mute);white-space:pre-wrap}
+.empty{text-align:center;color:var(--mute);margin:60px 20px}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--line);padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
+#live{min-height:22px;text-align:center;color:var(--mute);font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.row{display:flex;align-items:center;justify-content:center;gap:28px}
+.round{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;font-weight:700}
+.round svg{width:24px;height:24px;fill:currentColor}
+#mic{width:72px;height:72px;background:var(--acc);color:var(--on);border:0}
+#mic svg{width:32px;height:32px}
+.rec #mic{background:var(--hi);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px color-mix(in srgb,var(--hi) 25%,transparent)}}
+.wave{display:none;gap:3px;height:20px;align-items:center;justify-content:center}
+.rec .wave{display:flex}.rec #live{display:none}
+.wave i{width:4px;background:var(--hi);border-radius:2px;animation:w .8s infinite ease-in-out}
+.wave i:nth-child(2){animation-delay:.1s}.wave i:nth-child(3){animation-delay:.2s}.wave i:nth-child(4){animation-delay:.3s}.wave i:nth-child(5){animation-delay:.4s}
+@keyframes w{0%,100%{height:4px}50%{height:20px}}
+#typer{display:none;gap:8px;margin-bottom:10px}.typing #typer{display:flex}
+#typed{flex:1;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.pri{background:var(--acc);color:var(--on);border:0;border-radius:10px;padding:10px 16px;font-weight:600}
+#progress{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .2s}
+.busy #progress{animation:load 2.5s ease-out forwards}
+@keyframes load{to{transform:scaleX(.9)}}
+#toast{position:fixed;left:16px;right:16px;bottom:150px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+dialog{border:0;border-radius:16px;background:var(--sf);color:var(--ink);padding:16px;width:min(92vw,420px)}
+dialog img{width:100%;max-height:50vh;object-fit:contain;border-radius:8px}
+dialog .row{gap:12px;margin-top:12px}dialog select{font:inherit;margin-top:10px;padding:6px}
+dialog .row button:first-child{background:none;border:1px solid var(--line);border-radius:10px;padding:10px 16px}
+button:focus-visible,.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<header><h1>WorkSmart</h1><div class="tools"><button id="share" hidden>Share</button><button id="ics">Export .ics</button></div></header>
+<div id="queued"></div>
+<div class="chips" role="group" aria-label="Filter">
+  <button class="chip" data-t="all" aria-pressed="true">All</button>
+  <button class="chip" data-t="tasks" aria-pressed="false">Tasks</button>
+  <button class="chip" data-t="notes" aria-pressed="false">Notes</button>
+  <button class="chip" data-t="cards" aria-pressed="false">Flashcards</button>
+</div>
+<main id="feed"></main>
+<div id="toast" role="status"></div>
+
+<div id="bar">
+  <div id="typer"><input id="typed" placeholder="Type what you need to do" aria-label="Type a task"><button class="pri" id="sendTyped">Add</button></div>
+  <div id="live"></div><div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="row">
+    <button class="round" id="kb" aria-label="Type instead">Aa</button>
+    <button class="round" id="mic" aria-label="Tap to speak"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg></button>
+    <button class="round" id="camBtn" aria-label="Snap photo"><svg viewBox="0 0 24 24"><path d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4zm3 4a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></button>
+  </div>
+</div>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+
+<dialog id="sheet">
+  <img id="prev" alt="Captured photo preview">
+  <label>Look for <select id="mode"><option value="auto">Whatever is useful</option><option value="tasks">Tasks only</option><option value="study">Study flashcards</option></select></label>
+  <div class="row"><button id="retake">Retake</button><button class="pri" id="go">Process photo</button></div>
+</dialog>
+
+<script>
+// Set to your backend URL (e.g. "https://worksmart-api.onrender.com") only if the frontend is hosted separately.
+window.API_BASE = "";
+const API = window.API_BASE, $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const blank = () => ({tasks: [], notes: [], cards: [], queue: []});
+let tab = "all", pending = "", db;
+try { db = Object.assign(blank(), JSON.parse(localStorage.getItem("worksmart"))); } catch { db = blank(); }
+
+function save() {
+  try { localStorage.setItem("worksmart", JSON.stringify(db)); } catch { toast("Storage is full. Delete old items."); }
+  render();
+}
+let tt; function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 3500); }
+function nowISO() {
+  const d = new Date(), o = -d.getTimezoneOffset(), p = n => String(Math.floor(Math.abs(n))).padStart(2, "0");
+  return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19) + (o >= 0 ? "+" : "-") + p(o / 60) + ":" + p(o % 60);
+}
+const parseDue = s => { const d = new Date(String(s).replace(" ", "T")); return isNaN(d) ? null : d; };
+const fmtDue = s => { const d = parseDue(s); return d ? d.toLocaleDateString([], {weekday: "short", day: "numeric", month: "short"}) + " " + d.toTimeString().slice(0, 5) : "Add date"; };
+
+/* ---------- rendering ---------- */
+const taskH = t => `<li class="task ${t.done ? "done" : ""}" data-k="tasks" data-id="${t.id}"><input type="checkbox" ${t.done ? "checked" : ""} aria-label="Done"><div><div class="title" contenteditable="plaintext-only" data-f="title">${esc(t.title)}</div><div class="meta"><button data-act="due">${t.due_date ? fmtDue(t.due_date) : "Add date"}</button><span class="${t.priority}">${t.priority}</span><span>${t.category}</span></div></div><button class="x" data-act="del" aria-label="Delete">×</button></li>`;
+const cardH = c => `<div class="card" tabindex="0" data-k="cards" data-id="${c.id}" data-act="flip"><span class="q">${esc(c.question)}</span><span class="a">${esc(c.answer)}</span><button class="x" data-act="del" aria-label="Delete">×</button></div>`;
+const noteH = n => `<article class="note" data-k="notes" data-id="${n.id}">${esc(n.summary)}<small>${n.src === "voice" ? "From voice" : "From photo"}</small>${n.text ? `<details><summary>Full text</summary>${esc(n.text)}</details>` : ""}<button class="x" style="position:absolute;top:6px;right:8px" data-act="del" aria-label="Delete">×</button></article>`;
+
+function render() {
+  const show = s => tab === "all" || tab === s, T = db.tasks.slice().sort((a, b) => a.done - b.done);
+  let h = "";
+  if (show("tasks") && T.length) h += `<ul class="list">${T.map(taskH).join("")}</ul>`;
+  if (show("cards") && db.cards.length) h += `<div class="deck">${db.cards.map(cardH).join("")}</div>`;
+  if (show("notes")) h += db.notes.map(noteH).join("");
+  $("#feed").innerHTML = h || `<p class="empty">Nothing here yet. Tap the mic and say what you need to do, or snap a photo of a whiteboard.</p>`;
+  $("#queued").textContent = db.queue.length ? `${db.queue.length} capture(s) waiting for a connection` : "";
+}
+
+/* ---------- AI calls + offline queue ---------- */
+async function call(j) {
+  let res;
+  if (j.kind === "voice") res = await fetch(API + "/api/process-voice", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({transcript: j.transcript, current_datetime: j.now})});
+  else {
+    const fd = new FormData();
+    fd.append("file", await (await fetch(j.data)).blob(), "capture.jpg"); fd.append("mode", j.mode); fd.append("current_datetime", j.now);
+    res = await fetch(API + "/api/process-image", {method: "POST", body: fd});
+  }
+  if (!res.ok) { let m = "Server error"; try { m = (await res.json()).detail; } catch {} throw new Error(m); }
+  return res.json();
+}
+function ingest(r, src) {
+  const id = Date.now() + Math.random().toString(36).slice(2, 6);
+  db.notes.unshift({id, src, summary: r.summary, text: r.extracted_text});
+  db.tasks.unshift(...r.tasks.map((t, i) => ({...t, id: id + "t" + i, done: false})));
+  db.cards.unshift(...r.flashcards.map((c, i) => ({...c, id: id + "c" + i})));
+  save();
+}
+async function submit(job) {
+  document.body.classList.add("busy"); toast("Reading your capture…");
+  try { ingest(await call(job), job.kind); toast("Done"); }
+  catch (e) {
+    if (e instanceof TypeError || !navigator.onLine) { db.queue.push(job); save(); toast("Offline. Saved and will process when you reconnect."); }
+    else toast(e.message);
+  } finally { document.body.classList.remove("busy"); }
+}
+async function flush() {
+  if (!navigator.onLine || !db.queue.length) return;
+  const q = db.queue; db.queue = [];
+  for (const j of q) { try { ingest(await call(j), j.kind); } catch { db.queue.push(j); } }
+  save();
+}
+addEventListener("online", flush);
+
+/* ---------- voice ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec, heard = "";
+$("#mic").onclick = () => {
+  if (document.body.classList.contains("rec")) return rec.stop();
+  if (!SR) { document.body.classList.add("typing"); $("#typed").focus(); return toast("Voice isn't supported in this browser. Type instead."); }
+  rec = new SR(); rec.lang = navigator.language || "en-IN"; rec.interimResults = true; rec.continuous = true; heard = "";
+  rec.onresult = e => { heard = [...e.results].map(r => r[0].transcript).join(" "); $("#live").textContent = heard; };
+  rec.onerror = e => toast(e.error === "not-allowed" ? "Allow microphone access to use voice." : "Voice error: " + e.error);
+  rec.onend = () => { document.body.classList.remove("rec"); const t = heard.trim(); $("#live").textContent = ""; if (t) submit({kind: "voice", transcript: t, now: nowISO()}); };
+  rec.start(); document.body.classList.add("rec");
+};
+$("#kb").onclick = () => { document.body.classList.toggle("typing"); $("#typed").focus(); };
+$("#sendTyped").onclick = () => { const t = $("#typed").value.trim(); if (t) { $("#typed").value = ""; submit({kind: "voice", transcript: t, now: nowISO()}); } };
+
+/* ---------- camera ---------- */
+async function shrink(file) {
+  const b = await createImageBitmap(file), s = Math.min(1, 1280 / b.width), c = document.createElement("canvas");
+  c.width = Math.round(b.width * s); c.height = Math.round(b.height * s);
+  c.getContext("2d").drawImage(b, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", .8);
+}
+$("#camBtn").onclick = () => $("#cam").click();
+$("#cam").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { pending = await shrink(f); $("#prev").src = pending; $("#sheet").showModal(); } catch { toast("Couldn't read that photo."); }
+  e.target.value = "";
+};
+$("#retake").onclick = () => { $("#sheet").close(); $("#cam").click(); };
+$("#go").onclick = () => { $("#sheet").close(); submit({kind: "image", data: pending, mode: $("#mode").value, now: nowISO()}); };
+
+/* ---------- feed interactions ---------- */
+const feed = $("#feed");
+feed.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const it = b.closest("[data-k]"), k = it.dataset.k, o = db[k].find(x => x.id === it.dataset.id);
+  if (b.dataset.act === "del") { db[k] = db[k].filter(x => x !== o); save(); }
+  else if (b.dataset.act === "due") { const v = prompt("Due date (YYYY-MM-DD HH:MM). Leave blank to clear.", o.due_date || ""); if (v !== null) { o.due_date = v.trim() || null; save(); } }
+  else if (b.dataset.act === "flip") it.classList.toggle("flip");
+});
+feed.addEventListener("change", e => { if (e.target.type === "checkbox") { db.tasks.find(x => x.id === e.target.closest("[data-k]").dataset.id).done = e.target.checked; save(); } });
+feed.addEventListener("focusout", e => {
+  if (e.target.dataset.f !== "title") return;
+  const o = db.tasks.find(x => x.id === e.target.closest("[data-k]").dataset.id), v = e.target.textContent.trim();
+  if (v && v !== o.title) { o.title = v; save(); }
+});
+document.querySelectorAll(".chip").forEach(c => c.onclick = () => {
+  tab = c.dataset.t; document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === c)); render();
+});
+
+/* ---------- export ---------- */
+function openTasks() { return db.tasks.filter(t => !t.done); }
+$("#ics").onclick = () => {
+  const p = n => String(n).padStart(2, "0"), f = d => `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`;
+  const stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, ""), L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//WorkSmart AI//EN"];
+  let n = 0;
+  for (const t of openTasks()) {
+    const d = t.due_date && parseDue(t.due_date); if (!d) continue; n++;
+    L.push("BEGIN:VEVENT", `UID:${t.id}@worksmart`, `DTSTAMP:${stamp}`, `DTSTART:${f(d)}`, `DTEND:${f(new Date(d.getTime() + 30 * 60000))}`, "SUMMARY:" + t.title.replace(/([,;\\])/g, "\\$1"), "END:VEVENT");
+  }
+  if (!n) return toast("No open tasks with a due date to export.");
+  L.push("END:VCALENDAR");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([L.join("\r\n")], {type: "text/calendar"})); a.download = "worksmart-tasks.ics"; a.click();
+};
+if (navigator.share) { $("#share").hidden = false; $("#share").onclick = () => { const t = openTasks(); t.length ? navigator.share({title: "My tasks", text: t.map(x => `• ${x.title}${x.due_date ? " (" + fmtDue(x.due_date) + ")" : ""}`).join("\n")}).catch(() => {}) : toast("No open tasks to share."); }; }
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+render(); flush();
+</script>
+</body>
+</html>
